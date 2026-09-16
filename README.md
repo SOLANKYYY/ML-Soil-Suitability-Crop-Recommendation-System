@@ -1,79 +1,94 @@
-Technical Report: Intelligent Soil-Crop Suitability Framework using Ensemble Learning
+# TerraSense — Crop Suitability Lab
 
-1. Executive Summary
-This project addresses the traditional challenges of crop selection in Indian agriculture. By leveraging a dataset of 2,200 agricultural records, we developed a multi-parametric recommendation engine. The system utilizes Ensemble Learning (Random Forest) to analyze seven distinct soil and environmental variables to predict the most suitable crop with over 99% accuracy.
-________________________________________
+An interactive crop-classification lab with soil and climate inputs, browser inference, and reproducible comparisons of three machine-learning models.
 
-2. System Architecture & Model Selection
-The core of the system is built on Supervised Machine Learning. We evaluated multiple algorithms to ensure the highest reliability for the end-user (the farmer).
+**By Solanki Om Narendra · [SOLANKYYY](https://github.com/SOLANKYYY)**
 
-A. Random Forest Classifier (The Primary Model)
-The Random Forest is an Ensemble Learning technique that utilizes a method called Bootstrap Aggregating (Bagging).
-•	Mechanism: It constructs a multitude of decision trees at training time. In your project, we configured the forest with 100 trees.
-•	The "Random" Factor: It introduces randomness in two ways:
-1.	Data Level: Each tree is trained on a different random sample of the soil data.
-2.	Feature Level: At every split in a tree, only a random subset of the 7 parameters (N, P, K, etc.) is considered.
-•	Why it works for Soil: Agricultural data is often "noisy" (small variations in pH or moisture). By taking the Majority Vote of 100 trees, the model cancels out the errors of individual trees, leading to a highly stable recommendation.
+[Original repository](https://github.com/SOLANKYYY/ML-Soil-Suitability-Crop-Recommendation-System) · [Dataset notes](DATASET.md) · [Deployment](DEPLOYMENT.md) · [Repository settings](REPOSITORY-DETAILS.md)
 
-B. Decision Tree Classifier (The Base Learner)
-Before building the forest, we analyzed the Decision Tree, which is a non-parametric supervised learning method.
-•	Logic: It uses a "Divide and Conquer" strategy. It breaks down the dataset into smaller and smaller subsets while at the same time an associated decision tree is incrementally developed.
-•	Entropy & Information Gain: The model calculates which soil parameter (usually Rainfall) provides the most information and uses that to create the first "split" or "root node."
-•	Pros/Cons: It is excellent for explainability (you can follow the path to see why Rice was chosen), but it is prone to overfitting—it can become too specific to the training data and fail on new, real-world soil samples.
+## Explore the website
 
-C. Gaussian Naive Bayes (The Probabilistic Model)
-This algorithm is based on Bayes’ Theorem with an assumption of independence among predictors.
-•	Mechanism: It calculates the probability of each crop based on the input features. For example:
-(Crop | Soil\_Inputs) = {P(Soil\_Inputs | Crop) * P(Crop) / {P(Soil\_Inputs)}
-•	"Gaussian" Assumption: It assumes that the values of your parameters (like Temperature and pH) follow a Normal (Gaussian) Distribution.
-•	Agricultural Context: It is incredibly fast and efficient. In your project, it served as a baseline to see if a simple probabilistic approach could compete with complex tree-based models.
+Open `OPEN-TerraSense.html` for the self-contained main page, or serve the complete website:
 
-D.Logistic Regression (The Linear Baseline)
-Despite the name, this is a Classification algorithm used to predict the probability of a categorical target.
-•	Logic: It uses the Sigmoid function to map predicted values to probabilities between 0 and 1.
-•	Application: Since your project is a Multi-class Classification (22 crops), the model uses a "One-vs-Rest" (OvR) strategy.
-•	The Learning Point: We included this to demonstrate that Linear Models often struggle with agricultural data because soil parameters have non-linear relationships (e.g., a slight change in pH can have a massive, non-linear impact on crop suitability).
-________________________________________
+```powershell
+python -m http.server 8000
+```
 
-3. Feature Engineering & Parameters
-The model’s intelligence is derived from seven features, divided into two critical domains:
-A. Soil Physicochemical Properties
-1.	Nitrogen (N): The primary driver for leaf and stem development.
-2.	Phosphorus (P): Essential for root energy transfer and DNA/RNA formation.
-3.	Potassium (K): Regulates plant metabolism and provides disease resistance.
-4.	pH Level: Acts as the chemical "gatekeeper." If the pH is outside the 5.5–7.5 range, the model understands that nutrient uptake becomes restricted, regardless of NPK levels.
-B. Meteorological & Environmental Factors
-5.	Temperature (°C): Determines the metabolic rate. The model learned, for instance, that Apples require a cold threshold ($<15^{\circ}C$).
-6.	Humidity (%): Influences transpiration. High humidity ($>80\%$) is the "signature" for tropical crops like Coconut and Banana.
-7.	Rainfall (mm): The most significant feature. It serves as the primary separator between water-intensive crops (Rice) and drought-resistant pulses.
-________________________________________
+Visit http://localhost:8000/docs/ . The exported model is bundled; Python training is not needed to view the site. No npm installation, API key, database or backend is required.
 
-4. Data Insights: Farming Categories
-The dataset covers 22 crops, which we have categorized into four farming types to show a transdisciplinary understanding of the agricultural sector:
-Category	Representative Crops	Key Model Trigger
-Cereal/Fiber	Rice, Maize, Cotton, Jute	High Rainfall + High Nitrogen
-Legumes/Pulses	Chickpea, Lentil, Mungbean	Low Rainfall + Low Humidity
-Tropical Fruits	Mango, Banana, Papaya	High Temperature + High Humidity
-Horticulture	Grapes, Apple, Pomegranate	Grapes: High Potassium; Apple: Low Temp
-________________________________________
+## What you can do
 
-5.Experimental Results & Visual Analysis
+- Run the exported Gaussian Naive Bayes model. Example profiles use rows from the dataset.
+- Inspect dataset facts, evidence and limitations.
+- Follow the method from input to output.
+- Read the source snapshots and reproduce supported experiments.
 
-To validate the "Deep Learning" of our model, we generated several visualizations:
-•	Confusion Matrix: Revealed that the model rarely confuses crops, with slight overlap only in similar pulses (e.g., Blackgram vs. Mungbean).
-•	Feature Importance: Confirmed that Rainfall and Potassium (K) are the leading indicators for crop classification.
-•	Decision Tree Visualization: Mapped the specific "If-Then" logic (e.g., If Rainfall > 200 and N > 80, then Recommend Rice).
-________________________________________
-6.Python Implementation Logic
-The software component was developed using a standard AIML pipeline:
-1.	Ingestion: pandas for handling the .csv data.
-2.	Validation: train_test_split (80/20 ratio) to test the model on unseen data.
-3.	Inference: A robust Terminal Interface built with a while loop, allowing for real-time manual entry and prediction output.
-Python
-# The Prediction Core
-prediction = model.predict([[N, P, K, Temp, Hum, pH, Rain]])
-probability = model.predict_proba([[N, P, K, Temp, Hum, pH, Rain]]).max()
-________________________________________
-7.Conclusion & Transdisciplinary Impact
-This project demonstrates that Machine Learning is no longer a theoretical concept but a practical tool for Precision Agriculture. By integrating Chemistry (soil nutrients), Meteorology (climate data), and Computer Science (Ensemble learning), we have created a tool that can significantly reduce crop failure and improve the economic stability of farming communities.
+## Evidence and evaluation
 
+- Gaussian Naive Bayes: 99.55% test accuracy.
+- Random Forest: 99.55% test accuracy.
+- Decision Tree: 97.95% test accuracy.
+
+1,760 training / 440 test rows; stratified split, seed 42. Gaussian NB is the browser model.
+
+New evaluations use scikit-learn 1.8.0. Full metrics and model conditions, where applicable, are recorded in `research/evaluation.json`. New runs are distinct from historical notebook outputs.
+
+## Tools and architecture
+
+Python, pandas, NumPy, scikit-learn (GaussianNB, RandomForestClassifier, DecisionTreeClassifier).
+
+Website: semantic HTML, responsive CSS, vanilla JavaScript and inline SVG. Inference and calculations run inside the browser. User inputs are not stored or uploaded by this code. The hosting provider may retain ordinary access logs.
+
+## Reproduce
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements-showcase.txt
+.\.venv\Scripts\python scripts/export_model.py
+python scripts/build_standalone.py
+```
+
+Optional verification (Node.js required):
+
+```powershell
+node tests/test.cjs .
+```
+
+After editing HTML, CSS, JavaScript or model data, regenerate the one-file preview with `python scripts/build_standalone.py`.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `docs/` | Deployable website |
+| `docs/logic.js` | Pure calculation functions |
+| `docs/data.js` | Exported model/data or empty configuration |
+| `scripts/` | Reproduction and standalone-page builder |
+| `research/original/` | Original code/data snapshots |
+| `research/` | Provenance and evaluation notes |
+| `tests/` | Numeric parity and interaction checks |
+| `OPEN-TerraSense.html` | Self-contained main-page preview |
+
+Original root-level code in your GitHub repository is preserved when this kit is copied over it. The supplied source snapshots are in `research/original/`. Run historical code only with its original dependencies; the showcase requirements cover the new exporters.
+
+## Interpretation and limitations
+
+### Does this decide what I should plant?
+
+No. This is a dataset classification experiment. Local agronomy, measurement units, season, costs and field validation are outside the model.
+
+### Why do the results differ from the original notebook?
+
+The showcase uses a reproducible stratified split with seed 42. The notebook includes several runs, including a separate random-label synthetic experiment; those synthetic plots are excluded.
+
+### Where did the data come from?
+
+Crop_recommendation.csv is retained from the source repository. Its upstream collection method, region and license were not established from repository evidence.
+
+## Deploy and present
+
+Deploy `docs` as a static site. Follow [DEPLOYMENT.md](DEPLOYMENT.md), then place the actual deployed URL in the GitHub About panel. Suggested repository name: `terrasense-crop-lab`. The name is a suggestion, not a completed rename.
+
+## Attribution and licensing
+
+Original project: SOLANKYYY. Existing code and dataset licenses, where present, continue to apply. This kit does not assign a new license to third-party data or imply that undocumented data is unrestricted. Review upstream provenance before redistributing data independently.
