@@ -1,27 +1,24 @@
 # TerraSense — Crop Suitability Lab
 
-An interactive crop-classification lab with soil and climate inputs, browser inference, and reproducible comparisons of three machine-learning models.
+TerraSense uses seven soil and climate measurements to classify a crop. Start with a dataset example, change the measurements, and compare the browser model with two other classifiers evaluated on the same split.
 
 **By Solanki Om Narendra · [SOLANKYYY](https://github.com/SOLANKYYY)**
 
-[Original repository](https://github.com/SOLANKYYY/ML-Soil-Suitability-Crop-Recommendation-System) · [Dataset notes](DATASET.md) · [Deployment](DEPLOYMENT.md) · [Repository settings](REPOSITORY-DETAILS.md)
+**[Open TerraSense and explore the crop classifier](https://terrasense-crop-lab.vercel.app/)** · [Dataset notes](DATASET.md) · [Validation](VALIDATION.md) · [Source history](research/SOURCE.md)
 
-## Explore the website
+## Try the experiment
 
-Open `OPEN-TerraSense.html` for the self-contained main page, or serve the complete website:
+1. Load an example crop profile and inspect its seven measurements.
+2. Adjust an input and see how the Gaussian Naive Bayes prediction changes.
+3. Compare the three models on their shared 440-row test partition.
 
-```powershell
+## Run locally
+
+Open `OPEN-TerraSense.html` for a self-contained version. To browse the full site, run the following command from the repository root and open [the local website](http://localhost:8000/docs/).
+
+```sh
 python -m http.server 8000
 ```
-
-Visit http://localhost:8000/docs/ . The exported model is bundled; Python training is not needed to view the site. No npm installation, API key, database or backend is required.
-
-## What you can do
-
-- Run the exported Gaussian Naive Bayes model. Example profiles use rows from the dataset.
-- Inspect dataset facts, evidence and limitations.
-- Follow the method from input to output.
-- Read the source snapshots and reproduce supported experiments.
 
 ## Evidence and evaluation
 
@@ -31,7 +28,7 @@ Visit http://localhost:8000/docs/ . The exported model is bundled; Python traini
 
 1,760 training / 440 test rows; stratified split, seed 42. Gaussian NB is the browser model.
 
-New evaluations use scikit-learn 1.8.0. Full metrics and model conditions, where applicable, are recorded in `research/evaluation.json`. New runs are distinct from historical notebook outputs.
+The [saved evaluation](research/evaluation.json) records the scikit-learn run used for these results.
 
 ## Tools and architecture
 
@@ -62,14 +59,14 @@ After editing HTML, CSS, JavaScript or model data, regenerate the one-file previ
 | --- | --- |
 | `docs/` | Deployable website |
 | `docs/logic.js` | Pure calculation functions |
-| `docs/data.js` | Exported model/data or empty configuration |
+| `docs/data.js` | Gaussian Naive Bayes parameters and example crop profiles |
 | `scripts/` | Reproduction and standalone-page builder |
 | `research/original/` | Original code/data snapshots |
 | `research/` | Provenance and evaluation notes |
 | `tests/` | Numeric parity and interaction checks |
 | `OPEN-TerraSense.html` | Self-contained main-page preview |
 
-Original root-level code in your GitHub repository is preserved when this kit is copied over it. The supplied source snapshots are in `research/original/`. Run historical code only with its original dependencies; the showcase requirements cover the new exporters.
+The [dataset](Crop_recommendation.csv) and [export script](scripts/export_model.py) connect the browser predictions to the Python experiment. The [research archive](research/original/) contains the historical source.
 
 ## Interpretation and limitations
 
@@ -85,9 +82,9 @@ The showcase uses a reproducible stratified split with seed 42. The notebook inc
 
 Crop_recommendation.csv is retained from the source repository. Its upstream collection method, region and license were not established from repository evidence.
 
-## Deploy and present
+## Hosting
 
-Deploy `docs` as a static site. Follow [DEPLOYMENT.md](DEPLOYMENT.md), then place the actual deployed URL in the GitHub About panel. Suggested repository name: `terrasense-crop-lab`. The name is a suggestion, not a completed rename.
+The hosted site serves the static files in [docs](docs/). The [deployment guide](DEPLOYMENT.md) explains how to publish your own copy.
 
 ## Attribution and licensing
 
